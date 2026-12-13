@@ -12,6 +12,8 @@ Tools for making church membership ID cards (CR80, 3.375 x 2.125 in) for Iglesia
 4. Open `Hacer Carnets.html` in Chrome or Edge, choose the Excel and the `Fotos` folder, tick members, print. Everything runs offline in the browser; nothing is uploaded.
 5. Status *Carnet impreso*, then *Entregado*.
 
+**Team guide (step by step, for staff):** [docs/Team Guide - Step by step.pdf](docs/Team%20Guide%20-%20Step%20by%20step.pdf)
+
 ## What's here
 
 | Path | What it is |
