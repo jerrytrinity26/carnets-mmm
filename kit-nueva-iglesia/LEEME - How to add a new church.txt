@@ -46,6 +46,7 @@ can see another church's members.
         Ciudad, Estado, Código postal, Miembro desde = the matching answers
         Notas = Solicitud por formulario (type it)
         P1 ... P8 = the 8 qualification questions, in order
+        Firma = the last question, "Firma (opcional) / Signature (optional)"
         Nº Miembro = fx (change MMM5208 to your code):
           concat('MMM5208-', formatNumber(sub(int(triggerOutputs()?['body/resourceData/responseId']), 0), '0000'))
           The 0 is how many test responses the form has had. After your
