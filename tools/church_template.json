@@ -1,0 +1,12 @@
+﻿{
+  "name": "NOMBRE DE LA IGLESIA",
+  "prefix": "ABC",
+  "address": "123 Calle Ejemplo",
+  "cityline": "Ciudad, NY 00000",
+  "tel": "000-000-0000",
+  "web": "ejemplo.org",
+  "email": "contacto@ejemplo.org",
+  "pastor": "Pastor Nombre Apellido",
+  "sample_city": "Ciudad",
+  "sample_zip": "00000"
+}

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hacer Carnets — MMM</title>
+<style>
+  :root { --navy:#0B1640; --gold:#F5B819; --red:#E63946; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; background:#f3f4f7; color:#1b1f2a; }
+  header.app { background:var(--navy); color:#fff; padding:14px 20px; display:flex; align-items:center; gap:14px; }
+  header.app h1 { font-size:18px; margin:0; }
+  header.app small { opacity:.75; }
+  main { max-width:1100px; margin:0 auto; padding:18px; }
+  .steps { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+  .step { background:#fff; border:1px solid #dde1ea; border-radius:10px; padding:12px 14px; flex:1 1 300px; }
+  .step b { color:var(--navy); }
+  .step .st { font-size:12px; color:#5b6275; margin-top:6px; }
+  .ok { color:#1d7a3a !important; }
+  label.btn, button { display:inline-block; background:var(--navy); color:#fff; border:0; border-radius:7px; padding:8px 14px; font-size:14px; cursor:pointer; margin-top:8px; }
+  button.gold { background:var(--gold); color:#1b1f2a; font-weight:bold; }
+  button.light { background:#e7eaf2; color:#1b1f2a; }
+  button:disabled { opacity:.45; cursor:default; }
+  input[type=file] { display:none; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:#fff; border:1px solid #dde1ea; border-radius:10px; padding:10px 14px; margin-bottom:10px; }
+  .bar input[type=search], .bar select { padding:7px 9px; border:1px solid #c9cedb; border-radius:6px; font-size:14px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid #dde1ea; border-radius:10px; overflow:hidden; font-size:13px; }
+  th, td { padding:7px 9px; border-bottom:1px solid #eceef4; text-align:left; }
+  th { background:#f7f8fb; color:#4a5167; font-weight:600; }
+  td.warn { color:#b54708; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; background:#eee; }
+  .pill.Aprobado { background:#DDEFFF; } .pill.Pendiente { background:#FFF4CC; } .pill.Carnet { background:#DDF5E3; }
+  .preview { display:flex; flex-wrap:wrap; gap:18px; margin-top:16px; }
+  .pair { display:flex; flex-wrap:wrap; gap:10px; }
+  .empty { color:#6b7285; padding:30px; text-align:center; background:#fff; border:1px dashed #c9cedb; border-radius:10px; }
+  .note { font-size:12px; color:#5b6275; margin-top:10px; }
+
+  /* ---------- Card (CR80: 3.375in x 2.125in) ---------- */
+  .card { width:3.375in; height:2.125in; position:relative; overflow:hidden; background:#fff; font-family: Arial, Helvetica, sans-serif; color:#000;
+          box-shadow:0 2px 10px rgba(0,0,0,.18); border-radius:.09in; }
+  .card * { margin:0; line-height:1.15; }
+  .card > * { position:absolute; }
+  .front .bg { inset:0; width:100%; height:100%; object-fit:cover; }
+  .front .wash { inset:0; background:rgba(255,255,255,.35); }
+  .front .band { left:0; top:0; width:100%; height:.62in; background:rgba(255,255,255,.55); }
+  .front .logo { left:.06in; top:.04in; height:.36in; }
+  .front .l1 { left:.66in; top:.05in; width:2.66in; text-align:center; font-size:6.2pt; }
+  .front .l2 { left:.66in; top:.17in; width:2.66in; text-align:center; font-size:9pt; font-weight:bold; color:var(--navy); }
+  .front .l3, .front .l4 { left:.04in; width:3.3in; text-align:center; font-size:4.6pt; font-weight:bold; }
+  .front .l3 { top:.42in; } .front .l4 { top:.51in; }
+  .front .photo { left:.1in; top:.72in; width:.98in; height:1.22in; border:.5pt solid var(--navy); background:#E6E8EE; object-fit:cover; }
+  .front .nophoto { left:.1in; top:.72in; width:.98in; height:1.22in; border:.5pt solid var(--navy); background:#E6E8EE; color:#888C99; font-size:6pt; display:flex; align-items:center; justify-content:center; }
+  .front .info { left:1.2in; top:.68in; width:2.1in; }
+  .front .info div { position:static; }
+  .front .t { font-size:7.6pt; font-weight:bold; color:var(--navy); }
+  .front .name { font-size:7.6pt; font-weight:bold; margin-top:.02in; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .front .addr { font-size:5.6pt; font-weight:bold; margin-top:.02in; }
+  .front .row { font-size:5.4pt; margin-top:.02in; }
+  .front .row b, .front .row span { font-weight:bold; }
+  .front .row.navy { color:var(--navy); }
+  .front .sig { left:1.55in; top:1.6in; height:.32in; }
+  .front .pastor { left:1.2in; top:1.93in; width:1.5in; text-align:center; font-size:5.4pt; }
+  .back .txt { left:.2in; top:.22in; width:2.95in; font-size:5.8pt; font-weight:bold; text-align:justify; }
+  .back .txt p { position:static; margin-bottom:4pt; }
+  .back .num { left:.2in; top:1.12in; font-size:5.6pt; color:var(--navy); }
+  .back .logo { left:.28in; top:1.5in; height:.4in; }
+  .back .b1 { left:.98in; top:1.56in; font-size:5.6pt; font-weight:bold; }
+  .back .b2 { left:.98in; top:1.68in; font-size:8.4pt; font-weight:bold; }
+
+  #print { display:none; }
+  @media print {
+    @page { size: 3.375in 2.125in; margin:0; }
+    body { background:#fff; }
+    header.app, main { display:none !important; }
+    #print { display:block; }
+    #print .card { box-shadow:none; border-radius:0; page-break-after:always; break-after:page; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<header class="app">
+  <img src="__LOGO__" alt="" style="height:38px">
+  <div><h1>Hacer Carnets de Membresía</h1><small>Movimiento Misionero Mundial — <span id="hchurch">elija el archivo Excel de su iglesia</span> · todo se procesa en esta computadora, nada se sube a internet</small></div>
+</header>
+<main>
+  <div class="steps">
+    <div class="step"><b>1. Base de datos</b><br>Elija <i>Membresía Database.xlsx</i><br>
+      <label class="btn" for="fx">Elegir archivo Excel</label><input id="fx" type="file" accept=".xlsx">
+      <div class="st" id="stx">Sin archivo</div></div>
+    <div class="step"><b>2. Fotos (opcional)</b><br>Elija la carpeta <i>Fotos</i><br>
+      <label class="btn" for="fp">Elegir carpeta Fotos</label><input id="fp" type="file" webkitdirectory multiple>
+      <div class="st" id="stp">Sin fotos</div></div>
+    <div class="step"><b>3. Imprimir</b><br>Marque los miembros y presione Imprimir.<br>
+      <button class="gold" id="bprint" disabled>Imprimir carnets</button>
+      <div class="st">En la ventana de imprimir: tamaño de papel 3.375 x 2.125 in (CR80), márgenes "Ninguno", o "Guardar como PDF".</div></div>
+  </div>
+
+  <div class="bar">
+    <input type="search" id="q" placeholder="Buscar nombre o Nº…">
+    <select id="fs"><option value="Aprobado">Solo "Aprobado"</option><option value="">Todos</option></select>
+    <button class="light" id="ball">Marcar todos</button>
+    <button class="light" id="bnone">Desmarcar</button>
+    <span id="count" style="margin-left:auto;color:#5b6275;font-size:13px"></span>
+  </div>
+  <div id="list"><div class="empty">Elija el archivo Excel para ver los miembros.</div></div>
+  <div class="note">Si un miembro no tiene "Emitido" / "Vence" en el Excel, el carnet usa la fecha de hoy y vence en 2 años (marcado en naranja). Anote esas fechas en el Excel después de imprimir.</div>
+  <h3 style="margin-top:22px;color:#0B1640">Vista previa</h3>
+  <div class="preview" id="preview"><div class="empty">Marque un miembro para ver su carnet.</div></div>
+</main>
+<div id="print"></div>
+
+<template id="tfront">
+  <div class="card front">
+    <img class="bg" src="__BG__" alt="">
+    <div class="wash"></div><div class="band"></div>
+    <img class="logo" src="__LOGO__" alt="">
+    <div class="l1">IGLESIA CRISTIANA PENTECOSTES DE NEW YORK</div>
+    <div class="l2">MOVIMIENTO MISIONERO MUNDIAL</div>
+    <div class="l3" data-c="addrLine"></div>
+    <div class="l4" data-c="contactLine"></div>
+    <div class="ph"></div>
+    <div class="info">
+      <div class="t">CHURCH MEMBERSHIP ID CARD</div>
+      <div class="name" data-f="name"></div>
+      <div class="addr"><span data-f="addr1"></span><br><span data-f="addr2"></span></div>
+      <div class="row" style="margin-top:.03in"><b>DOB: </b><span data-f="dob"></span></div>
+      <div class="row"><b>ISSUED: </b><span data-f="issued"></span>&nbsp;&nbsp; <b>EXPIRES: </b><span data-f="expires"></span></div>
+    </div>
+    <img class="sig" src="__SIG__" alt="">
+    <div class="pastor" data-c="pastor"></div>
+  </div>
+</template>
+<template id="tback">
+  <div class="card back">
+    <div class="txt">
+      <p>The executive board of our church certifies the bearer of this personal identification as an active member of our local organization.</p>
+      <p>La junta ejecutiva de nuestra iglesia certifica al portador de esta identificación personal como miembro activo de nuestra organización local.</p>
+    </div>
+    <img class="logo" src="__LOGOBW__" alt="">
+    <div class="b1">IGLESIA CRISTIANA PENTECOSTES DE NEW YORK</div>
+    <div class="b2">MOVIMIENTO MISIONERO MUNDIAL</div>
+  </div>
+</template>
+
+<script>
+'use strict';
+const YEARS_VALID = 2;
+const DATE_COLS = ['Fecha solicitud', 'Fecha de nacimiento', 'Emitido', 'Vence'];
+let members = [];          // {row, data, photoUrl}
+let photos = new Map();    // lowercase file name -> File
+const selected = new Set();
+const urlCache = new Map();
+
+/* ---------------- minimal XLSX reader (zip + XML) ---------------- */
+async function unzip(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('No es un archivo .xlsx válido');
+  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+  const files = {};
+  for (let k = 0; k < n; k++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    const off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+    files[name] = { method, csize, off };
+    p += 46 + nl + xl + cl;
+  }
+  return async function read(name) {
+    const f = files[name]; if (!f) return null;
+    const lnl = dv.getUint16(f.off + 26, true), lxl = dv.getUint16(f.off + 28, true);
+    const data = u8.subarray(f.off + 30 + lnl + lxl, f.off + 30 + lnl + lxl + f.csize);
+    if (f.method === 0) return new TextDecoder().decode(data);
+    const ds = new DecompressionStream('deflate-raw');
+    const out = await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer();
+    return new TextDecoder().decode(out);
+  };
+}
+const parseXml = s => new DOMParser().parseFromString(s, 'application/xml');
+const byTag = (el, tag) => Array.from(el.getElementsByTagNameNS('*', tag));
+function colIndex(ref) { let n = 0; for (const ch of ref.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; }
+
+async function readSheet(buf, wanted, strict) {
+  const read = await unzip(buf);
+  const wb = parseXml(await read('xl/workbook.xml'));
+  const rels = parseXml(await read('xl/_rels/workbook.xml.rels'));
+  const sheets = byTag(wb, 'sheet');
+  const sh = sheets.find(s => s.getAttribute('name') === wanted) || (strict ? null : sheets[0]);
+  if (!sh) return null;
+  const rid = sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || sh.getAttribute('r:id');
+  const rel = byTag(rels, 'Relationship').find(r => r.getAttribute('Id') === rid);
+  let target = rel.getAttribute('Target'); target = target.startsWith('/') ? target.slice(1) : 'xl/' + target;
+  const ssXml = await read('xl/sharedStrings.xml');
+  const shared = ssXml ? byTag(parseXml(ssXml), 'si').map(si => byTag(si, 't').map(t => t.textContent).join('')) : [];
+  const doc = parseXml(await read(target));
+  const rows = [];
+  for (const r of byTag(doc, 'row')) {
+    const arr = [];
+    for (const c of byTag(r, 'c')) {
+      const t = c.getAttribute('t'); const v = byTag(c, 'v')[0]; let val = v ? v.textContent : '';
+      if (t === 's') val = shared[+val] ?? '';
+      else if (t === 'inlineStr') val = byTag(c, 't').map(x => x.textContent).join('');
+      else if (t === 'b') val = val === '1';
+      else if (!t || t === 'n') val = val === '' ? '' : Number(val);
+      arr[colIndex(c.getAttribute('r'))] = val;
+    }
+    rows[(+r.getAttribute('r')) - 1] = arr;
+  }
+  return rows;
+}
+
+/* ---------------- helpers ---------------- */
+const pad = n => String(n).padStart(2, '0');
+function excelDate(v) {
+  if (v === '' || v == null) return null;
+  if (typeof v === 'number') { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v * 86400000)); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+  const d = new Date(v); return isNaN(d) ? String(v) : d;
+}
+const fmt = d => d instanceof Date ? `${pad(d.getMonth() + 1)}/${pad(d.getDate())}/${d.getFullYear()}` : (d || '');
+const s = v => (v == null ? '' : String(v)).trim();
+const up = v => s(v).toUpperCase();
+function esc(t) { return s(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function findPhoto(d) {
+  const named = s(d['Foto']).split(/[\\/]/).pop().toLowerCase();
+  if (named && photos.has(named)) return photos.get(named);
+  const num = s(d['Nº Miembro']).toLowerCase();
+  if (!num) return null;
+  for (const [name, file] of photos) if (name.startsWith(num + '.') || name.startsWith(num + ' ') || name.startsWith(num + '_')) return file;
+  return null;
+}
+function photoUrl(file) {
+  if (!file) return null;
+  if (!urlCache.has(file)) urlCache.set(file, URL.createObjectURL(file));
+  return urlCache.get(file);
+}
+
+/* ---------------- UI ---------------- */
+/* Church details: read from the "Iglesia" sheet of each church's Excel (label in column A, value in column B).
+   Files made before that sheet existed are Manhattan's, so Manhattan is the fallback. */
+const MANHATTAN = {
+  name: 'Manhattan',
+  addrLine: 'WORLDWIDE MISSIONARY MOVEMENT - 529 W 207TH ST 2ND FL. NEW YORK, NY 10034',
+  contactLine: 'TEL.: 212-567-5620 - WEB: MMMNY.ORG - E-MAIL: IGLESIA@MMMNY.ORG',
+  pastor: 'PASTOR OLGA CABRERA',
+};
+let church = { ...MANHATTAN };
+let sigOverride = null;   // FIRMA.png / FIRMA.jpg in the Fotos folder replaces the built-in signature
+function readChurch(rows) {
+  const c = { ...MANHATTAN };
+  if (!rows) return c;
+  const kv = {};
+  rows.forEach(r => { if (r && s(r[0])) kv[s(r[0]).toLowerCase().replace(/:$/, '')] = s(r[1]); });
+  const pick = (...keys) => { for (const k of keys) if (kv[k]) return kv[k]; return ''; };
+  c.name = pick('iglesia', 'nombre de la iglesia') || c.name;
+  const addr = pick('dirección', 'direccion'), city = pick('ciudad, estado y zip', 'ciudad');
+  if (addr) c.addrLine = up(`WORLDWIDE MISSIONARY MOVEMENT - ${addr}${city ? ' ' + city : ''}`);
+  const tel = pick('teléfono', 'telefono'), web = pick('página web', 'pagina web', 'web'), mail = pick('correo', 'email');
+  if (tel || web || mail) c.contactLine = up([tel && 'TEL.: ' + tel, web && 'WEB: ' + web, mail && 'E-MAIL: ' + mail].filter(Boolean).join(' - '));
+  const p = pick('pastor', 'pastor(a)');
+  if (p) c.pastor = up(/^pastor/i.test(p) ? p : 'PASTOR ' + p);
+  return c;
+}
+document.getElementById('fx').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const buf = await f.arrayBuffer();
+    church = readChurch(await readSheet(buf, 'Iglesia', true));
+    document.getElementById('hchurch').textContent = church.name;
+    loadRows(await readSheet(buf, 'Miembros'), f.name);
+  }
+  catch (err) { document.getElementById('stx').textContent = 'Error: ' + err.message; }
+});
+document.getElementById('fp').addEventListener('change', e => {
+  photos = new Map(); sigOverride = null;
+  for (const f of e.target.files) {
+    if (/^firma\.(png|jpe?g)$/i.test(f.name)) { sigOverride = URL.createObjectURL(f); continue; }
+    if (/\.(jpe?g|png|gif|webp)$/i.test(f.name)) photos.set(f.name.toLowerCase(), f);
+  }
+  const st = document.getElementById('stp'); st.textContent = photos.size + ' fotos cargadas'; st.classList.add('ok');
+  render();
+});
+['q', 'fs'].forEach(id => document.getElementById(id).addEventListener('input', render));
+document.getElementById('ball').onclick = () => { visible().forEach(m => selected.add(m.row)); render(); };
+document.getElementById('bnone').onclick = () => { selected.clear(); render(); };
+document.getElementById('bprint').onclick = () => { buildPrint(); window.print(); };
+
+function loadRows(rows, fname) {
+  const header = (rows[0] || []).map(s);
+  members = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i]; if (!r) continue;
+    const d = {}; header.forEach((h, j) => { if (h) d[h] = r[j] ?? ''; });
+    if (!s(d['Nombre']) && !s(d['Apellido'])) continue;
+    DATE_COLS.forEach(k => { d[k] = excelDate(d[k]); });
+    members.push({ row: i + 1, data: d });
+  }
+  selected.clear();
+  const st = document.getElementById('stx'); st.textContent = `${fname}: ${members.length} miembros`; st.classList.add('ok');
+  if (!header.includes('Nº Miembro')) st.textContent += ' — ¡no encuentro la columna "Nº Miembro"!';
+  render();
+}
+
+function visible() {
+  const q = s(document.getElementById('q').value).toLowerCase(), fs = document.getElementById('fs').value;
+  return members.filter(m => {
+    const d = m.data;
+    if (fs && s(d['Estatus']) !== fs) return false;
+    if (!q) return true;
+    return [d['Nº Miembro'], d['Nombre'], d['Apellido']].map(x => s(x).toLowerCase()).join(' ').includes(q);
+  });
+}
+
+function cardData(d) {
+  const today = new Date();
+  const issued = d['Emitido'] instanceof Date ? d['Emitido'] : today;
+  const expires = d['Vence'] instanceof Date ? d['Vence'] : new Date(issued.getFullYear() + YEARS_VALID, issued.getMonth(), issued.getDate());
+  return {
+    name: `${up(d['Nombre'])} ${up(d['Apellido'])}`,
+    addr1: up(d['Dirección']),
+    addr2: `${up(d['Ciudad'])}, ${up(d['Estado'])} ${s(d['Código postal'])}`,
+    dob: fmt(d['Fecha de nacimiento']),
+    issued: fmt(issued), expires: fmt(expires),
+    num: s(d['Nº Miembro']), since: s(d['Miembro desde']) || '—',
+    autoDates: !(d['Emitido'] instanceof Date),
+  };
+}
+
+function makeCards(m) {
+  const cd = cardData(m.data);
+  const front = document.getElementById('tfront').content.firstElementChild.cloneNode(true);
+  const back = document.getElementById('tback').content.firstElementChild.cloneNode(true);
+  for (const el of [...front.querySelectorAll('[data-f]'), ...back.querySelectorAll('[data-f]')]) el.textContent = cd[el.dataset.f];
+  for (const el of front.querySelectorAll('[data-c]')) el.textContent = church[el.dataset.c];
+  if (sigOverride) front.querySelector('.sig').src = sigOverride;
+  const file = findPhoto(m.data);
+  const ph = front.querySelector('.ph');
+  if (file) { const img = document.createElement('img'); img.className = 'photo'; img.src = photoUrl(file); img.alt = ''; ph.replaceWith(img); }
+  else { ph.className = 'nophoto'; ph.textContent = 'FOTO'; }
+  return [front, back];
+}
+
+function render() {
+  const list = document.getElementById('list');
+  const vis = visible();
+  document.getElementById('count').textContent = `${selected.size} marcados · ${vis.length} mostrados de ${members.length}`;
+  document.getElementById('bprint').disabled = selected.size === 0;
+  if (!members.length) return;
+  if (!vis.length) { list.innerHTML = '<div class="empty">Ningún miembro con ese filtro.</div>'; }
+  else {
+    list.innerHTML = '<table><thead><tr><th></th><th>Nº</th><th>Nombre</th><th>Estatus</th><th>Foto</th><th>Emitido</th></tr></thead><tbody>' +
+      vis.map(m => {
+        const d = m.data, has = !!findPhoto(d), cd = cardData(d);
+        return `<tr><td><input type="checkbox" data-r="${m.row}" ${selected.has(m.row) ? 'checked' : ''}></td>` +
+          `<td>${esc(d['Nº Miembro'])}</td><td>${esc(d['Nombre'])} ${esc(d['Apellido'])}</td>` +
+          `<td><span class="pill ${esc(s(d['Estatus']).split(' ')[0])}">${esc(d['Estatus'])}</span></td>` +
+          `<td class="${has ? '' : 'warn'}">${has ? '✓' : 'sin foto'}</td>` +
+          `<td class="${cd.autoDates ? 'warn' : ''}">${esc(cd.issued)}${cd.autoDates ? ' (hoy)' : ''}</td></tr>`;
+      }).join('') + '</tbody></table>';
+    list.querySelectorAll('input[type=checkbox]').forEach(cb => cb.onchange = () => {
+      cb.checked ? selected.add(+cb.dataset.r) : selected.delete(+cb.dataset.r); render();
+    });
+  }
+  const prev = document.getElementById('preview');
+  const chosen = members.filter(m => selected.has(m.row));
+  prev.innerHTML = '';
+  if (!chosen.length) { prev.innerHTML = '<div class="empty">Marque un miembro para ver su carnet.</div>'; return; }
+  chosen.slice(0, 6).forEach(m => { const pair = document.createElement('div'); pair.className = 'pair'; makeCards(m).forEach(c => pair.appendChild(c)); prev.appendChild(pair); });
+  if (chosen.length > 6) prev.insertAdjacentHTML('beforeend', `<div class="note">…y ${chosen.length - 6} más (se imprimen todos).</div>`);
+}
+
+function buildPrint() {
+  const out = document.getElementById('print'); out.innerHTML = '';
+  members.filter(m => selected.has(m.row)).forEach(m => makeCards(m).forEach(c => out.appendChild(c)));
+}
+</script>
+</body>
+</html>

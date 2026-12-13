@@ -1,0 +1,74 @@
+HOW TO SET UP THE CARD SYSTEM FOR ANOTHER CHURCH
+(about 20 minutes, signed in as the mmmny.org account)
+
+Each church gets its own form, its own Excel and its own folder, so no church
+can see another church's members.
+
+1. FOLDER
+   Copy this whole folder (Kit - Nueva iglesia) inside "2025 DATABASE" and
+   rename the copy to:  Membresía y Carnets - <Church name>
+   Do NOT rename anything inside it.
+
+2. CHURCH DETAILS (Excel)
+   Open "Membresía Database.xlsx" in the new folder:
+   - Tab "Iglesia": type the church name, address, city/state/ZIP, phone,
+     website, email and pastor. These print on the card.
+   - Tab "Miembros": row 2 (ABC-0000, Juan Ejemplo) is a sample. Delete it
+     after your first real card.
+   - Choose the member-number code: MMM + the church's street number
+     (Manhattan = MMM207, Newburgh = MMM5208). Numbers fill in by themselves
+     (step 4c). They are for the team only and do not print on the card.
+     In tab "Cómo usar", change "MMM0000" to your code.
+
+3. FORM (Microsoft Forms)
+   forms.office.com -> My forms -> "Carnet de Miembro / Membership Card -
+   Newburgh" -> "..." -> Copy.
+   Rename the copy to "Iglesia MMM <Church> – Carnet de Miembro / Membership
+   Card" and change the church name in the description. The MMM logo above
+   the title comes with the copy (if it's missing: click the title -> image
+   icon -> OneDrive -> 2025 DATABASE -> your folder -> "Logo MMM.png" -> Add;
+   copy "Logo MMM.png" from this kit into your folder first). Keep "Anyone can respond". Don't change the questions (the
+   automation looks for them).
+
+4. AUTOMATION (Power Automate)
+   make.powerautomate.com -> My flows -> "Carnet Newburgh - nueva solicitud a
+   Excel" -> Save As -> name it "Carnet <Church> - nueva solicitud a Excel".
+   Edit the copy:
+   a. "When a new response is submitted" -> Form Id -> pick the new form.
+   b. "Get response details" -> Form Id -> pick the new form.
+   c. "Add a row into a table" -> File -> pick the new folder's
+      Membresía Database.xlsx, Table: Miembros.
+      Changing the file clears the fields. Click "Show all" and fill them in
+      again, using the lightning icon and the search box:
+        Estatus = Pendiente (type it)
+        Fecha solicitud = fx: convertFromUtc(utcNow(),'Eastern Standard Time','yyyy-MM-dd')
+        Nombre, Apellido, Fecha de nacimiento, Teléfono, Correo, Dirección,
+        Ciudad, Estado, Código postal, Miembro desde = the matching answers
+        Notas = Solicitud por formulario (type it)
+        P1 ... P8 = the 8 qualification questions, in order
+        Nº Miembro = fx (change MMM5208 to your code):
+          concat('MMM5208-', formatNumber(sub(int(triggerOutputs()?['body/resourceData/responseId']), 0), '0000'))
+          The 0 is how many test responses the form has had. After your
+          tests (step e), change 0 to that number and Save again, so the
+          first real member comes out as -0001.
+        (Tip: after typing an fx formula, click the editor's top bar before
+         pressing Add, or it may not stick. Check it in "Code view".)
+      Leave Foto, Emitido and Vence empty.
+   d. Save. Then go back, open the flow and click "Turn on". (Copies start OFF.)
+   e. Test: fill the form once and check that a row appears in the Excel,
+      with its Nº Miembro.
+
+5. QR SIGN
+   In the new form: Collect responses -> QR code -> Download. Print it, or
+   ask Claude to make a sign like "Letrero QR y guía iPad (imprimir).pdf".
+
+6. SHARING (privacy)
+   Share the new folder ONLY with that church's team, as specific people
+   (Share -> "Specific people"). Never use "Anyone with the link".
+   Members' information stays private.
+
+PRINTING CARDS
+   Open "Hacer Carnets.html" from the church's folder -> choose its Excel ->
+   choose its Fotos folder -> mark members -> Print (CR80, margins None).
+   The address and pastor come from the "Iglesia" tab.
+   A different signature: put FIRMA.png in the Fotos folder.
